@@ -1,10 +1,13 @@
 import {safeBranding,type Branding} from './branding';
 import {createClient} from '@supabase/supabase-js';
 import type {Branch,Subject,Course,Teacher,Batch,Room,Slot,Availability,Travel,Requirement,SessionType,Session,GenerationRequest,ScheduleVersion,AcademicEvent} from '../../../packages/shared-types';
+// Strict allowlist prevents build configuration from targeting an unrelated Edge function.
+export const schedulerFunction=import.meta.env.VITE_SCHEDULER_FUNCTION==='logic-scheduler-proxy'?'logic-scheduler-proxy':'scheduler-proxy';
+export const sharedMainDatabase=schedulerFunction==='logic-scheduler-proxy';
 function makeClient(){
  const url=String(import.meta.env.VITE_SUPABASE_URL??'').trim(),key=String(import.meta.env.VITE_SUPABASE_ANON_KEY??'').trim();
  if(!url||!key||url.includes('YOUR_PROJECT_REF')||key.includes('YOUR_PUBLIC'))return null;
- try{const target=new URL(url);if(!['https:','http:'].includes(target.protocol)||!target.hostname)return null;return createClient(url,key)}catch{return null}
+ try{const target=new URL(url);if(!['https:','http:'].includes(target.protocol)||!target.hostname)return null;return createClient(url,key,sharedMainDatabase?{auth:{storageKey:"cp-logic-auth-"+target.hostname}}:undefined)}catch{return null}
 }
 export const db=makeClient();
 export const configured=db!==null;
@@ -35,7 +38,7 @@ export async function relation(table:string,o:string,fields:Row){if(!db)throw Er
 export async function deleteRelation(table:string,o:string,fields:Row){if(!db)throw Error('Configure Supabase');let q=db.from(table).delete().eq('organization_id',o);Object.entries(fields).forEach(([k,v])=>{q=q.eq(k,v)});const {error}=await q;if(error)throw Error(error.message)}
 export async function saveEntry(o:string,v:ScheduleVersion,e:Session){return rpc<number>('cp_save_entry',{o,v:v.id,expected:v.revision,e})}
 export async function scheduler(o:string,action:string,payload?:GenerationRequest|{draftId?:string},id?:string){
- if(!db)throw Error('Configure Supabase');const {data,error}=await db.functions.invoke('scheduler-proxy',{body:{organizationId:o,action,payload,jobId:id}});
+ if(!db)throw Error('Configure Supabase');const {data,error}=await db.functions.invoke(schedulerFunction,{body:{organizationId:o,action,payload,jobId:id}});
  if(error){
   // The function emits client-safe errors. Preserve the reason (e.g. a stale
   // revision or exceeded request budget) rather than a generic HTTP message.

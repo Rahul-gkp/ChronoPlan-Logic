@@ -7,7 +7,9 @@ import {createRequire} from 'node:module';
 import {randomUUID} from 'node:crypto';
 const require=createRequire(new URL('../../apps/web/package.json',import.meta.url));
 const ts=require('typescript');
-const source=readFileSync(new URL('../../supabase/functions/scheduler-proxy/index.ts',import.meta.url),'utf8')
+const shared=process.env.CP_SHARED_DB_TEST==='1';
+const folder=shared?'logic-scheduler-proxy':'scheduler-proxy';
+const source=readFileSync(new URL('../../supabase/functions/'+folder+'/index.ts',import.meta.url),'utf8')
  .replace("import {createClient} from 'npm:@supabase/supabase-js@2.121.0';","const createClient=globalThis.__cpMockClient;")
  .replace("import {preview} from './logic-engine.ts';","const preview=globalThis.__cpMockPreview;")
  .replace("import {assertRequest,validate} from './logic-validation.ts';","const {assertRequest,validate}=globalThis.__cpMockValidator;");
@@ -46,6 +48,9 @@ globalThis.__cpMockClient=(_url,key,opts)=>{
  const auth=opts?.global?.headers?.Authorization;
  return {auth:{getUser:async jwt=>({data:{user:['editor-fixture','outsider-fixture'].includes(jwt)?{id:jwt}:null},error:null})},
   rpc:async(name,args)=>{
+   if(shared&&name.startsWith('cp_scheduler_'))throw Error('Cohost gateway touched Main job RPC '+name);
+   if(shared&&name==='cp_automation_tick')throw Error('Cohost gateway touched Main automation');
+   if(shared&&name.startsWith('cp_logic_scheduler_'))name=name.replace('cp_logic_scheduler_','cp_scheduler_');
    calls.push({admin,name,args});
    switch(name){
     case 'cp_editor':return {data:auth==='Bearer editor-fixture'&&args.o===o};
@@ -170,12 +175,15 @@ assert.equal(calls.length,callCount);pass('cron action requires independent conf
 reset();
 const fakeOrg=randomUUID(),fakeJob=randomUUID();
 const cron=await send('automationTick',{url:'https://attacker.invalid',draftId:fakeJob},{headers:{'X-Automation-Token':cronSecret},body:{organizationId:fakeOrg,jobId:fakeJob}},null);
+if(shared){assert.equal(cron.status,403);assert.equal(calls.length,callCount);pass('cohost cron blocked even with valid Main secret; no shared automation RPC invoked');}
+else {
 assert.deepEqual(cron,{status:202,body:{dispatched:1}});await drain();
 const cronClaims=calls.slice(callCount).filter(x=>x.name==='cp_scheduler_claim');
 assert.equal(cronClaims.length,1);
 assert.deepEqual(cronClaims[0].args,{o:automationOrg,jid:automationJob});
 assert.ok(!JSON.stringify(cronClaims).includes(fakeJob)&&!JSON.stringify(cronClaims).includes(fakeOrg));
 pass('cron processes one database-selected due lease per invocation, never caller payload');
+}
 reset();
 const scopeBranchId=randomUUID(),otherBranchId=randomUUID();
 const scoped={...p,mode:'fill',scopeBranchId,branches:[{id:scopeBranchId,active:true},{id:otherBranchId,active:true}],
@@ -198,7 +206,9 @@ const compileURL=(source,fragment='')=>{
  assert.ok(!result.diagnostics?.some(d=>d.category===ts.DiagnosticCategory.Error));
  return 'data:text/javascript;base64,'+Buffer.from(result.outputText).toString('base64')+fragment;
 };
-const moduleFile=name=>readFileSync(new URL('../../supabase/functions/scheduler-proxy/'+name,import.meta.url),'utf8');
+const moduleFile=name=>readFileSync(new URL('../../supabase/functions/'+folder+'/'+name,import.meta.url),'utf8');
+if(shared)for(const name of ['logic-engine.ts','logic-validation.ts'])
+ assert.equal(moduleFile(name),readFileSync(new URL('../../supabase/functions/scheduler-proxy/'+name,import.meta.url),'utf8'),'Native shared and standalone algorithms must stay identical');
 const validatorURL=compileURL(moduleFile('logic-validation.ts'));
 const engineURL=compileURL(moduleFile('logic-engine.ts').replace("'./logic-validation.ts'",JSON.stringify(validatorURL)));
 globalThis.__cpMockValidator=await import(validatorURL);

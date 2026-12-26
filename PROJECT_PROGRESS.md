@@ -1,3 +1,14 @@
+# Shared-database coexistence checkpoint — Logic Edition
+
+Source candidate adds optional `035_logic_shared_jobs.sql` and a separately named `logic-scheduler-proxy` Edge gateway. Default standalone deployment remains unchanged. Shared mode intentionally uses the existing academic records and authentication credentials, but Main and Logic durable generation jobs have separate tables, routes and leases. Same server revision and conflict checks protect both frontends; no existing scheduler RPC, table ACL, policy, or Main worker callback is changed. Logic shared-mode cron is disabled; the optional shared automation queue remains Main-managed. New Logic sign-in uses an independent scoped browser session; existing Main global sign-out semantics are unchanged.
+
+Local verification: 9 shared-database regression groups (including exact hosted rollback-only SQL tested locally), 183 frontend tests passed with one optional PDF fixture skipped, production build/typecheck passed; both standalone and cohost native Edge fixtures passed 19 assertions including real solver and validator; 16 scheduling tests passed. Shared-mode Chromium 4/4 passed: independent login and local sign-out; generation/status retry/apply/review/approve/publication/public link; linked teacher access; signup/reset. Main preflight and deployment status must be separately checked. No real timetable should be modified for a deployment test.
+
+Deployment: see [shared database deployment](docs/SHARED_DATABASE_DEPLOYMENT.md). Apply only additive 035 when cohosting on a verified existing compatible project; never repeat original migrations or deploy standalone scheduler-proxy over Main. Verify `logic-scheduler-proxy` and Main unchanged before publishing the separate site.
+
+---
+
+Previous ZIP checkpoints (historical):
 # V7.0 Ultra progress — Logic Edition (Supabase-native TypeScript)
 
 Baseline: original V6 shared source and the separate V6 Logic Edition. All work for V7 is confined to fresh downloadable directories. No commits, GitHub pushes, live migrations, data edits, hosting changes, new sign-ins or messages to real teachers/students.

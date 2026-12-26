@@ -1,3 +1,4 @@
+import {sharedMainDatabase} from './api';
 import {isManagedTeacher} from './teacherLogin';
 import {lazy,Suspense,useCallback,useEffect,useRef,useState,type ComponentType} from 'react';
 import type {Session as AuthSession} from '@supabase/supabase-js';
@@ -93,7 +94,7 @@ function AuthenticatedApp(){
  const active=nav.some(n=>n.key===route)?route:nav[0].key;
  function go(route:string){setRoute(route);location.hash=route;setDrawer(false);setPalette(false);setQuery('')}
  useEffect(()=>{const fn=(e:KeyboardEvent)=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setPalette(p=>!p)}if(e.key==='Escape'){setPalette(false);setDrawer(false)}};window.addEventListener('keydown',fn);return()=>window.removeEventListener('keydown',fn)},[]);
- async function signOut(){if(!db||signingOutRef.current)return;signingOutRef.current=true;setSigningOut(true);try{const warning=await detachPushOnSignOut();const {error}=await db.auth.signOut();if(error)report(error.message);else if(warning)report(warning)}catch(e){report(String(e))}finally{signingOutRef.current=false;setSigningOut(false)}}
+ async function signOut(){if(!db||signingOutRef.current)return;signingOutRef.current=true;setSigningOut(true);try{const warning=await detachPushOnSignOut();const {error}=await db.auth.signOut(sharedMainDatabase?{scope:'local'}:undefined);if(error)report(error.message);else if(warning)report(warning)}catch(e){report(String(e))}finally{signingOutRef.current=false;setSigningOut(false)}}
  async function copyAccount(){if(!session)return;try{await navigator.clipboard.writeText(session.user.id);report('Account ID copied')}catch{report('Account ID: '+session.user.id)}}
  async function joinTeacher(id:string){await loadOrgs();setOrgId(id);setCreateOpen(false);go('teacher')}
  async function create(name:string,slug:string){const id=await rpc<string>('cp_create_organization',{n:name,s:slug});await loadOrgs();setOrgId(id);setCreateOpen(false);go('dashboard')}

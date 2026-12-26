@@ -1,6 +1,6 @@
 import {useRef,useState,useEffect} from 'react';
 import {Activity,RefreshCw,Info} from 'lucide-react';
-import {scheduler} from './api';
+import {scheduler,schedulerFunction} from './api';
 import {PanelHeader,Pill} from './secondary-ui';
 
 type State='ready'|'not_ready'|'unavailable';
@@ -27,7 +27,7 @@ export default function SchedulerHealthPanel({o}:{o:string}){
   <div role="status" aria-live="polite">
    {status==='idle'&&<p>No connection check yet.</p>}
    {status==='checking'&&<p>Checking the Supabase native engine and durable job storage…</p>}
-   {status==='error'&&<p className="error">Native engine status could not be verified. Deploy the Logic Edition scheduler-proxy Edge Function and required migrations, then retry.</p>}
+   {status==='error'&&<p className="error">Native engine status could not be verified. Deploy the Logic Edition {schedulerFunction} Edge Function and required migrations, then retry.</p>}
    {health&&<dl className="sec-details">
     <div><dt>Scheduling engine</dt><dd>TypeScript logic · Supabase Edge Functions</dd></div>
     <div><dt>Readiness</dt><dd><Pill tone={health.state==='ready'?'mint':'neutral'}>{labels[health.state]}</Pill></dd></div>

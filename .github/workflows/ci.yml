@@ -21,6 +21,7 @@ jobs:
       - run: npm test
       - run: npm run draft-editing
       - run: node scheduler-jobs.test.mjs
+      - run: node logic-shared-jobs.test.mjs
       - run: node push-board.test.mjs
       - run: node master-teacher-invite.test.mjs
       - run: node automation.test.mjs
@@ -52,6 +53,7 @@ jobs:
       - run: npm run build
       - run: npm run test
       - run: node ../../tests/staging/scheduler-proxy.test.mjs
+      - run: CP_SHARED_DB_TEST=1 node ../../tests/staging/scheduler-proxy.test.mjs
       - run: node --experimental-strip-types --test ../../tests/logic/*.test.ts
       - run: node --test ../../tests/staging/guard.test.mjs
       - name: Install browser test dependencies
@@ -94,4 +96,12 @@ jobs:
         run: |
           npm --prefix apps/web run build
           npm --prefix tests/e2e run test:pages
+        working-directory: .
+      - name: Verify shared-database Logic workflow
+        run: |
+          VITE_SCHEDULER_FUNCTION=logic-scheduler-proxy VITE_SUPABASE_URL=https://chronoplan-fixture.invalid VITE_SUPABASE_ANON_KEY=fictional-public-test-key npm --prefix apps/web run dev -- --host 127.0.0.1 --port 4174 --strictPort >/tmp/chronoplan-shared.log 2>&1 &
+          SHARED_PID=$!
+          trap 'kill "$SHARED_PID" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
+          CP_SHARED_DB_TEST=1 npm --prefix tests/e2e run test:mocked
         working-directory: .

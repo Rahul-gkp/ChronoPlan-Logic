@@ -4,6 +4,8 @@ const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const base=process.env.CHRONOPLAN_MOCK_UI_URL||'http://127.0.0.1:4174';
 const mockOrigin='https://chronoplan-fixture.invalid';
+const shared=process.env.CP_SHARED_DB_TEST==='1';
+const schedulerPath='/functions/v1/'+(shared?'logic-scheduler-proxy':'scheduler-proxy');
 const userId='00000000-0000-4000-8000-000000000001';
 const orgId='00000000-0000-4000-8000-000000000002';
 const user={id:userId,aud:'authenticated',role:'authenticated',email:'fixture@private.test',app_metadata:{provider:'email',providers:['email']},user_metadata:{},created_at:'2026-12-25T00:00:00Z'};
@@ -14,6 +16,7 @@ test('mocked login, create independent workspace, open draft studio and master s
  const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
  try{
   const ctx=await browser.newContext({viewport:{width:1280,height:800},serviceWorkers:'block'});
+  if(shared)await ctx.addInitScript(()=>{if(!localStorage.getItem('sb-chronoplan-fixture-auth-token'))localStorage.setItem('sb-chronoplan-fixture-auth-token','fictional-main-session-kept-untouched')});
   let made=false;
   const branch={id:'00000000-0000-4000-8000-000000000003',organization_id:orgId,name:'Test main',code:'MAIN',active:true,open:'08:00',close:'20:00'};
   let branches=[];
@@ -71,6 +74,14 @@ test('mocked login, create independent workspace, open draft studio and master s
   await page.getByRole('heading',{name:'Timetable Studio'}).waitFor();
   assert.deepEqual(errors,[]);
   assert.ok(paths.some(([m,p])=>m==='POST'&&p==='/rest/v1/branches'));
+  if(shared){
+   const keys=await page.evaluate(()=>({logic:!!localStorage.getItem('cp-logic-auth-chronoplan-fixture.invalid'),main:localStorage.getItem('sb-chronoplan-fixture-auth-token')}));
+   assert.deepEqual(keys,{logic:true,main:'fictional-main-session-kept-untouched'});
+   await page.getByRole('button',{name:'Sign out',exact:true}).click();
+   await page.getByRole('heading',{name:'Welcome back'}).waitFor();
+   assert.ok(paths.some(([m,p,search])=>m==='POST'&&p==='/auth/v1/logout'&&search.includes('scope=local')));
+   assert.equal(await page.evaluate(()=>localStorage.getItem('sb-chronoplan-fixture-auth-token')),'fictional-main-session-kept-untouched');
+  }
   await ctx.close();
  }finally{await browser.close()}
 });
@@ -126,7 +137,7 @@ function createStageFixture(){
     versionCheck(b);assert.equal(version.state,'draft');validateEntry(b.e);entries.push(b.e);version.revision++;return json(version.revision);
    }
    if(path==='/rest/v1/rpc/cp_draft_history_state'){assert.equal(kind,'owner');assert.equal(b.o,orgId);assert.equal(b.v,ids.version);return json({canUndo:entries.length>0,canRedo:false})}
-   if(path==='/functions/v1/scheduler-proxy'){
+   if(path===schedulerPath){
     assert.equal(b.organizationId,orgId);
     if(b.action==='list'){assert.equal(kind,'owner');assert.equal(b.payload.draftId,ids.version);return json([])}
     if(b.action==='status'){

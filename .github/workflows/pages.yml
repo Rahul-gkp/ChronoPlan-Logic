@@ -34,6 +34,7 @@ jobs:
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}
           VITE_GITHUB_PAGES: '1'
+          VITE_SCHEDULER_FUNCTION: ${{ vars.VITE_SCHEDULER_FUNCTION }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: npm --prefix apps/web run build
