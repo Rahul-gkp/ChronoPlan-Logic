@@ -1,14 +1,18 @@
-# ChronoPlan V7.0 Ultra — Logic Edition (Supabase-native TypeScript)
+# ChronoPlan V8.0 Ultra — Logic Edition (Supabase-native TypeScript)
+
+**Smart Auto Scheduler release branch; not deployed.** The [live V7 site](https://rahul-gkp.github.io/ChronoPlan-Logic/) remains unchanged. This branch adds a simplified next-week generator, branch/building classroom management, and review-only scheduled weekly drafts. [See the V8 operator and deployment guide](docs/V8_SMART_SCHEDULER.md) before enabling automation.
 
 Independent timetable and academic scheduling for Indian coaching institutes and schools. Runs directly in the bundled Supabase Edge Function. No external scheduler, Python integration or always-on PC required.
 
-**Customization Update — Logic Edition.** Shared customization features from reviewed Main PR #10 have been ported without its Python scheduler dependency. Default deployment uses an independent project; a separate native-job endpoint also supports optional coexistence with Main using the existing database (see below).
+**Logic Edition.** Keeps shared customization features without a Python dependency. An independent project or the separate isolated gateway in a shared project can be used; V8 weekly automation requires the isolated gateway.
 
 **[Open the live Logic Edition preview](https://rahul-gkp.github.io/ChronoPlan-Logic/).** It shares the existing compatible academic database with Main, using separate scheduler jobs. Edits and publications made in either edition affect the same records. See the live checkpoint in [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
 
 **Begin with [START-HERE.md](START-HERE.md).** Both editions use the same Supabase schema, academic UI and public batch timetable workflow. Student access needs no student login.
 
 - [Shared database option (Main and Logic coexistence)](docs/SHARED_DATABASE_DEPLOYMENT.md)
+- [V8 Smart Auto Scheduler guide](docs/V8_SMART_SCHEDULER.md)
+- [Optional weekly automation and deployment](docs/V8_WEEKLY_AUTOMATION.md)
 - [V7 features and operator workflow](docs/V7_FEATURES.md)
 - [Deployment and safe upgrade instructions](docs/V7_DEPLOYMENT.md)
 - [Current tests / remaining checks](docs/V7_TEST_RESULTS.md)
@@ -17,4 +21,4 @@ Independent timetable and academic scheduling for Indian coaching institutes and
 - [Administrator guide](docs/ADMIN_GUIDE.md) and [teacher guide](docs/TEACHER_GUIDE.md)
 - Focused docs for rules, examinations, staff requests, reports, backup/history and export designer.
 
-No integrations with TeachPlan, GenWork or external AI models. Existing V6 live deployments are untouched. Review the current deployment checkpoint and test results before operating real schedules.
+No integrations with TeachPlan, GenWork or external AI models. The live V7 deployment remains untouched. Review the current deployment checkpoint and test results before operating real schedules.

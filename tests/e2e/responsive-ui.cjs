@@ -64,7 +64,7 @@ test('Responsive planner, master data and dashboard at 1440/390/360px',async()=>
    if(path==='/rest/v1/rpc/cp_draft_history_state'){assert.deepEqual(req.postDataJSON(),{o:org,v:version});return json({canUndo:false,canRedo:false})}
    if(path==='/rest/v1/rpc/cp_list_public_batches')return json([]);
    if(path==='/rest/v1/rpc/cp_get_master_link')return json(null);
-   if(path==='/functions/v1/scheduler-proxy'){const body=req.postDataJSON();assert.equal(body.organizationId,org);if(body.action==='health'){healthRequests++;assert.equal(body.payload,undefined);return json({engine:'native-typescript',state:'ready',durable:true,checkedAt:'2026-12-26T00:00:00Z'})}assert.equal(body.action,'list');assert.equal(body.payload.draftId,version);return json([])}
+   if(path===(process.env.CP_SHARED_DB_TEST==='1'?'/functions/v1/logic-scheduler-proxy':'/functions/v1/scheduler-proxy')){const body=req.postDataJSON();assert.equal(body.organizationId,org);if(body.action==='health'){healthRequests++;assert.equal(body.payload,undefined);return json({engine:'native-typescript',state:'ready',durable:true,checkedAt:'2026-12-26T00:00:00Z'})}assert.equal(body.action,'list');assert.equal(body.payload.draftId,version);return json([])}
 
    if(path.startsWith('/rest/v1/')&&req.method()==='GET'&&!path.includes('/rpc/'))return json(fixture[path.split('/').at(-1)]||[]);
    blocked.push(path);return json({message:'Synthetic fixture only'},400);
@@ -109,6 +109,7 @@ test('Responsive planner, master data and dashboard at 1440/390/360px',async()=>
   await width('Session editor');
   await p.keyboard.press('Escape');
   if(await editor.isVisible())await editor.getByRole('button',{name:'Close',exact:true}).click();
+  await editor.waitFor({state:'hidden'});
   await p.getByLabel('View',{exact:true}).selectOption('matrix');
   await p.locator('.studio-matrix').first().waitFor();
   assert.ok(await p.locator('.studio-matrix').count()>=1);

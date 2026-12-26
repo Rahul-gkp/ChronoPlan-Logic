@@ -66,6 +66,9 @@ globalThis.__cpMockClient=(_url,key,opts)=>{
      leaseAvailable=false;
      stored={...stored,status:'running',retryAt:new Date(Date.now()+300000).toISOString()};
      return {data:{id:args.jid,draftId:v,lease,request:storedReq,attempt:1,revision:0}};
+    case 'cp_v8_weekly_tick':
+     assert.ok(admin);assert.equal(shared,true);assert.deepEqual(args,{which_engine:'logic'});
+     return {data:[{organizationId:automationOrg,id:automationJob}]};
     case 'cp_automation_tick':
      assert.ok(admin);assert.equal(args,undefined);
      return {data:[{organizationId:automationOrg,id:automationJob},{organizationId:automationOrg,id:automationJob2}]};
@@ -237,4 +240,18 @@ const conflictResponse=await send('validate',{...real,existing:invalid});
 assert.equal(conflictResponse.status,200);
 assert.ok(conflictResponse.body.conflicts.some(c=>c.severity==='critical'));
 pass('real native solver and validator operate end-to-end through the Edge entry');
+if(shared){
+ reset();storedReq=real;
+ const before=calls.length;delete env.SCHEDULER_AUTOMATION_CRON_SECRET;
+ assert.equal((await send('v8AutomationTick',real,{headers:{'X-Automation-Token':cronSecret}},null)).status,403);
+ env.SCHEDULER_AUTOMATION_CRON_SECRET=cronSecret;
+ assert.equal((await send('v8AutomationTick',real,{},'editor-fixture')).status,403);
+ assert.equal(calls.length,before);
+ const cron=await send('v8AutomationTick',{engine:'python',fake:true},{headers:{'X-Automation-Token':cronSecret},body:{organizationId:randomUUID(),jobId:randomUUID()}},null);
+ assert.deepEqual(cron,{status:202,body:{dispatched:1}});await drain();
+ assert.equal(stored.result.entries.length,3);
+ assert.ok(calls.some(c=>c.name==='cp_v8_weekly_tick'&&c.args.which_engine==='logic'));
+ assert.ok(calls.some(c=>c.name==='cp_scheduler_claim'&&c.args.jid===automationJob&&c.args.o===automationOrg));
+ pass('V8 native cron requires a separate secret, derives engine and job exclusively from SQL, and invokes the real native solver');
+}
 console.log('PASS '+checks+' total native gateway assertions (including real solver fixture)');
