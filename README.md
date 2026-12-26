@@ -1,6 +1,6 @@
 # ChronoPlan V8.0 Ultra — Logic Edition (Supabase-native TypeScript)
 
-**Smart Auto Scheduler release branch; not deployed.** The [live V7 site](https://rahul-gkp.github.io/ChronoPlan-Logic/) remains unchanged. This branch adds a simplified next-week generator, branch/building classroom management, and review-only scheduled weekly drafts. [See the V8 operator and deployment guide](docs/V8_SMART_SCHEDULER.md) before enabling automation.
+**Smart Auto Scheduler V8 is live:** [Open Logic Edition](https://rahul-gkp.github.io/ChronoPlan-Logic/). Verified deployment uses reviewed migrations 036–039 and the existing shared database. [V8 operator guide](docs/V8_SMART_SCHEDULER.md) and [deployment checkpoint](PROJECT_PROGRESS.md) explain the next-week generator, branch/building rooms and optional review-only automation. No live Cron was enabled.
 
 Independent timetable and academic scheduling for Indian coaching institutes and schools. Runs directly in the bundled Supabase Edge Function. No external scheduler, Python integration or always-on PC required.
 
@@ -21,4 +21,4 @@ Independent timetable and academic scheduling for Indian coaching institutes and
 - [Administrator guide](docs/ADMIN_GUIDE.md) and [teacher guide](docs/TEACHER_GUIDE.md)
 - Focused docs for rules, examinations, staff requests, reports, backup/history and export designer.
 
-No integrations with TeachPlan, GenWork or external AI models. The live V7 deployment remains untouched. Review the current deployment checkpoint and test results before operating real schedules.
+No integrations with TeachPlan, GenWork or external AI models. The V8 deployment is live; the existing academic records and permissions were preserved. Review the current deployment checkpoint and test results before operating real schedules.
