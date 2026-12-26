@@ -1,5 +1,7 @@
 # Optional shared database with the existing Main Edition
 
+**V8 release update:** The instructions below describe the existing V7 shared deployment. When upgrading both editions, keep migration 035 and both separate named gateways; follow [V8 Smart Scheduler](V8_SMART_SCHEDULER.md) and [V8 weekly automation](V8_WEEKLY_AUTOMATION.md) for additive migrations 036–039 and the new opt-in single-engine V8 automation. Legacy V7 shared automation remains Main-managed; the new V8 native cron uses the isolated Logic endpoint only. The V8 source branch has not been deployed.
+
 Do not replace the Main Edition's deployed `scheduler-proxy` or repoint its remote worker. A shared database deliberately shares organisations, login credentials, live master data, drafts, publication snapshots, teacher permissions and public links. Edits made in either app affect both; it is not an independent staging database. A concurrent draft edit is protected by the same server revision guard. Generation proposes a draft only; normal conflict validation and review still apply.
 
 1. Back up the existing project, confirm the 25 original Logic/Main migrations are compatible and already applied, and inspect permissions. Do **not** repeat migrations or reset the live database.

@@ -27,7 +27,7 @@ const signature=async()=>{
 try{
  await db.exec("create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create table auth.users(id uuid primary key,email text,aud text,role text,email_confirmed_at timestamptz,raw_app_meta_data jsonb default '{}'::jsonb);create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;grant usage on schema auth to authenticated,anon,service_role;grant execute on function auth.uid() to authenticated,anon,service_role;create schema extensions;alter default privileges in schema public grant all on tables to public,anon,authenticated,service_role;alter default privileges in schema public grant execute on functions to public,anon,authenticated,service_role;");
  await q('insert into auth.users(id) values($1),($2)',[owner,outsider]);
- for(const f of readdirSync(dir).filter(f=>f.endsWith('.sql')&&!f.startsWith('035_')).sort())await db.exec(readFileSync(join(dir,f),'utf8'));
+ for(const f of readdirSync(dir).filter(f=>f.endsWith('.sql')&&f<'035_').sort())await db.exec(readFileSync(join(dir,f),'utf8'));
  await role(owner);
  const o=await val("select cp_create_organization($1,$2)",['Fictional parent','cp-cohost-a']);
  const v=await val('select cp_create_draft($1,$2)',[o,week]);

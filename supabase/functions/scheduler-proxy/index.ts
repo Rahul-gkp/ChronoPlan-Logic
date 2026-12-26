@@ -71,7 +71,7 @@ function admin(){
 }
 type Admin=ReturnType<typeof admin>;
 function safeRPCError(message?:string){
- const known=['Draft changed or not editable','Request draft, revision or week mismatch','Invalid or oversized generation request','Two active generation jobs already exist','Forbidden'];
+ const known=['Draft changed or not editable','Request draft, revision or week mismatch','Invalid or oversized generation request','Two active generation jobs already exist','Automatic weekly generation is running; cancel or wait before generating manually','Forbidden'];
  return known.find(m=>message?.includes(m))??'Scheduler job store is unavailable';
 }
 /** Native execution uses the existing durable Supabase lease, with no external
