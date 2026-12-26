@@ -4,6 +4,8 @@ Independent timetable and academic scheduling for Indian coaching institutes and
 
 **Customization Update — Logic Edition.** Shared customization features from reviewed Main PR #10 have been ported without its Python scheduler dependency. Default deployment uses an independent project; a separate native-job endpoint also supports optional coexistence with Main using the existing database (see below).
 
+**[Open the live Logic Edition preview](https://rahul-gkp.github.io/ChronoPlan-Logic/).** It shares the existing compatible academic database with Main, using separate scheduler jobs. Edits and publications made in either edition affect the same records. See the live checkpoint in [PROJECT_PROGRESS.md](PROJECT_PROGRESS.md).
+
 **Begin with [START-HERE.md](START-HERE.md).** Both editions use the same Supabase schema, academic UI and public batch timetable workflow. Student access needs no student login.
 
 - [Shared database option (Main and Logic coexistence)](docs/SHARED_DATABASE_DEPLOYMENT.md)

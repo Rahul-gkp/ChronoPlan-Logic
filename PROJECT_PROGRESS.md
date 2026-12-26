@@ -1,3 +1,17 @@
+# Live shared-database preview checkpoint — 26 December 2026
+
+- Separate repository: https://github.com/Rahul-gkp/ChronoPlan-Logic
+- Live preview: https://rahul-gkp.github.io/ChronoPlan-Logic/
+- Deployed frontend commit: `208990ef6bcbf635ea442cff99d0e9937abc39f0`; [GitHub CI](https://github.com/Rahul-gkp/ChronoPlan-Logic/actions/runs/51979914556) and [Pages build/deploy](https://github.com/Rahul-gkp/ChronoPlan-Logic/actions/runs/51979989418) both completed successfully.
+- The optional additive `035_logic_shared_jobs.sql` was applied on the compatible existing project as migration `20261226165802`; separate `logic-scheduler-proxy` v1 is active. Existing Main RPCs, rows, table ACLs and Edge functions remained unchanged. Hosted rollback-only fixture passed; unauthenticated requests were rejected; exact Auth redirect was added without replacing Main's Site URL.
+- The new frontend uses the native Logic scheduling function and the same academic records/accounts. Manual generation requires no Railway/Python; optional shared automation remains Main-managed. Edits and publications affect both editions. Existing Main site and scheduler remain independent of this deployment.
+- Live root, JS, manifest and scoped service worker returned HTTP 200; deployed JS uses `logic-scheduler-proxy` and has no Railway URL. Actual live desktop email/teacher-ID sign-in screens rendered. Mobile Chromium rendered the exact live public assets at 390px without horizontal overflow or uncaught page errors. Full CI verified fictional workflows, including shared-mode job routing and auth storage isolation.
+- Not verified yet: authenticated hosted native generation against actual Momentum data; real teacher sign-in on this new URL; physical device push and production operational acceptance. Test on a fictional draft before staff use. No actual timetable was published during deployment verification.
+
+Updates are pushed to the separate repository; Pages deployment is currently manual in Actions → Deploy ChronoPlan frontend to GitHub Pages → Run workflow. Verify CI and the shared endpoint before deploying updates; never deploy the standalone gateway over Main.
+
+---
+
 # Shared-database coexistence checkpoint — Logic Edition
 
 Source candidate adds optional `035_logic_shared_jobs.sql` and a separately named `logic-scheduler-proxy` Edge gateway. Default standalone deployment remains unchanged. Shared mode intentionally uses the existing academic records and authentication credentials, but Main and Logic durable generation jobs have separate tables, routes and leases. Same server revision and conflict checks protect both frontends; no existing scheduler RPC, table ACL, policy, or Main worker callback is changed. Logic shared-mode cron is disabled; the optional shared automation queue remains Main-managed. New Logic sign-in uses an independent scoped browser session; existing Main global sign-out semantics are unchanged.
