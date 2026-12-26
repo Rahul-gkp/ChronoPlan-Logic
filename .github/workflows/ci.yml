@@ -99,9 +99,11 @@ jobs:
         working-directory: .
       - name: Verify shared-database Logic workflow
         run: |
-          VITE_SCHEDULER_FUNCTION=logic-scheduler-proxy VITE_SUPABASE_URL=https://chronoplan-fixture.invalid VITE_SUPABASE_ANON_KEY=fictional-public-test-key npm --prefix apps/web run dev -- --host 127.0.0.1 --port 4174 --strictPort >/tmp/chronoplan-shared.log 2>&1 &
+          (cd apps/web && exec env VITE_SCHEDULER_FUNCTION=logic-scheduler-proxy VITE_SUPABASE_URL=https://chronoplan-fixture.invalid VITE_SUPABASE_ANON_KEY=fictional-public-test-key node node_modules/vite/bin/vite.js --host 127.0.0.1 --port 4175 --strictPort) >/tmp/chronoplan-shared.log 2>&1 &
           SHARED_PID=$!
-          trap 'kill "$SHARED_PID" || true' EXIT
-          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
-          CP_SHARED_DB_TEST=1 npm --prefix tests/e2e run test:mocked
+          trap 'kill "$SHARED_PID" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4175/ >/dev/null && break; sleep 1; done
+          kill -0 "$SHARED_PID" || { cat /tmp/chronoplan-shared.log; exit 1; }
+          curl -fsS http://127.0.0.1:4175/ >/dev/null
+          CHRONOPLAN_MOCK_UI_URL=http://127.0.0.1:4175 CP_SHARED_DB_TEST=1 npm --prefix tests/e2e run test:mocked
         working-directory: .
