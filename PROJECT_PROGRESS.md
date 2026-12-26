@@ -1,0 +1,31 @@
+# V7.0 Ultra progress — Logic Edition (Supabase-native TypeScript)
+
+Baseline: original V6 shared source and the separate V6 Logic Edition. All work for V7 is confined to fresh downloadable directories. No commits, GitHub pushes, live migrations, data edits, hosting changes, new sign-ins or messages to real teachers/students.
+
+Shared workstreams implemented: reviewed multi-stage scheduling, atomic next-week draft prep, operating rule builder, exam and invigilation planner, teacher availability / change request and branch desk, free resource finder and daily reports, saved-version comparison and academic recovery, optional recurring logical backup, export designer and locally generated timetable QR codes, bilingual navigation/selected portal and scheduling controls. Existing functionality and login-free students retained.
+
+New migrations: 026_v7_rules.sql, 028_v7_staff.sql, 029_v7_backup.sql, 030_v7_staged_correlation.sql, 031_v7_backup_automation.sql. Exam/finder/export use existing SQL workflows. The original V7 release carried the exact same 22 migrations in both editions. The customization update below adds 032–034 (25 total).
+
+Engine: Runs directly in the bundled Supabase Edge Function. No external scheduler, Python integration or always-on PC required.
+
+Verification: [V7_TEST_RESULTS](docs/V7_TEST_RESULTS.md). Remaining work: exact hosted deployment with isolated fictional fixtures, real-device acceptance for optional notifications and QR sharing, performance/load review and independent recovery drill. Extend Hindi translations across remaining administrative screens and complete broader advanced exam seating, branch write permissions and disaster recovery only after the present workflows are reliable.
+
+Next step: stage one edition in a **new** Supabase project with a separate frontend URL; confirm no conflicts and authorized roles; preserve V6; deploy only after owner approval.
+
+## V7 Ultra Logic Edition customization update
+
+- Baseline: verified prior Logic Edition archive, SHA-256 `34f32c3d3f9e4edd705922ddd9e2159a43c621745672fbc3c8efe75d133e1e16`. Shared customization source from reviewed Main PR #10 (head `4700757f9e1d96381da2c841fe86e29a36be8061`), without its external compute components.
+- Added tenant app name, validated logo/accent settings, overview clock and time-of-day campus artwork, distinct navigation icons, safe Master Data archive/restore, owner-managed teacher login IDs/passwords, and guided two-step Review & Publish. Existing login-free student links and the separate Logic architecture remain.
+- Added migrations `032_v7_branding.sql`, `033_v7_teacher_login.sql`, `034_v7_easy_publish.sql` and `teacher-access` Supabase Edge Function. The original native TypeScript scheduler gateway, solver, validation and Logic-specific generation/polling remain intact.
+- No GitHub push, live database or Auth changes, real timetable publication, billing or deployment. Use a separate repository and Supabase project; never mix the Main and Logic gateways.
+- See [customization deployment](docs/V7_CUSTOMIZATION_DEPLOYMENT.md), [operator guide](docs/V7_CUSTOMIZATION_USER_GUIDE.md), [teacher login](docs/V7_TEACHER_LOGIN.md), [quick publish](docs/V7_EASY_PUBLISH.md). Exact local verification results are recorded below.
+
+### Exact customization verification (local fictional data only)
+
+- Strict TypeScript/Vite and portable blank production build passed; original Logic Edition branding and native gateway retained. Packaged main JS `index-C7doyfAT.js` includes the teacher ID and guided publish features, and no real project/worker URL or fixture API URL.
+- 31 frontend test files: 183 passed, one existing optional PDF fixture skipped. Native TypeScript engine/validator 16 passed; mocked native Edge gateway including an actual native solve 19 assertions passed; staging guard tests 12 passed. Existing native scheduler-proxy/index.ts, logic-engine.ts, logic-validation.ts remain byte-identical to the old Logic archive.
+- All 25 SQL migrations and 17 database suites passed locally (79 standard and 84 hosted-style migration assertions); draft editing 20, durable jobs 19, push/board 24, master sharing/invite 8, automation 6, V7 rules 10, exams 9, staff 10, backup/history 13, staged correlation 3, managed login 3 groups, master archive 3 groups, branding 7, guided publication 10, push-policy 4, native durable generation fixture 10.
+- Actual Chromium: blank production setup 3/3; fictional authenticated workspace and generation/apply/review/publish 4/4; existing responsive planner/master/dashboard/reports/scheduler 1440/390/360px passed. New master add/edit/archive/restore, managed teacher ID sign-in/role, scoped branding and ticking clock, and mobile guided publish/approval handoff passed. Nested Pages fallback, public routes, scoped assets and auth redirects passed. Additional existing browser regressions all passed: push 4/4, reception board/teacher public links 2/2, priority Studio selection/atomic edits/undo-redo, examinations, and V6 mobile adjustment/source evidence review.
+- All tests use fictional data. Real hosted Logic Auth/Edge CPU limits, role acceptance, real device push and recovery drills remain to be verified in a new separate project. No live Logic Edition deployment or actual timetable generation was performed.
+
+**Next step:** create an independent Supabase staging project, apply migrations 001–034 in included order, deploy the native scheduler-proxy and new teacher-access Edge functions, and use a separate HTTPS frontend/repository. Verify a fictional combined two-branch week and managed teacher credential lifecycle before real data. Follow [deployment checklist](docs/V7_CUSTOMIZATION_DEPLOYMENT.md).

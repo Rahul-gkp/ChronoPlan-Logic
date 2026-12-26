@@ -1,0 +1,97 @@
+name: ChronoPlan verification
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tests/db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run draft-editing
+      - run: node scheduler-jobs.test.mjs
+      - run: node push-board.test.mjs
+      - run: node master-teacher-invite.test.mjs
+      - run: node automation.test.mjs
+      - run: node v7-rules.test.mjs
+      - run: node v7-exams.test.mjs
+      - run: node v7-staff.test.mjs
+      - run: node v7-backup.test.mjs
+      - run: node v7-staged.test.mjs
+      - run: node managed-teacher-login.test.mjs
+      - run: node master-directory-archive.test.mjs
+      - run: node v7-branding.test.mjs
+      - run: node v7-easy-publish.test.mjs
+      - run: node --test push-policy.test.mjs
+      - run: node --experimental-strip-types staging-fixture.mjs
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test
+      - run: node ../../tests/staging/scheduler-proxy.test.mjs
+      - run: node --experimental-strip-types --test ../../tests/logic/*.test.ts
+      - run: node --test ../../tests/staging/guard.test.mjs
+      - name: Install browser test dependencies
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+        working-directory: tests/e2e
+      - name: Verify rendered production entry
+        run: |
+          npm --prefix apps/web run preview -- --host 127.0.0.1 --port 4173 >/tmp/chronoplan-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          npm --prefix tests/e2e test
+        working-directory: .
+      - name: Verify mocked browser workspace and staged workflow
+        run: |
+          VITE_SUPABASE_URL=https://chronoplan-fixture.invalid VITE_SUPABASE_ANON_KEY=fictional-public-test-key npm --prefix apps/web run dev -- --host 127.0.0.1 --port 4174 --strictPort >/tmp/chronoplan-mocked.log 2>&1 &
+          MOCK_PID=$!
+          trap 'kill "$MOCK_PID" || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4174/ >/dev/null && break; sleep 1; done
+          npm --prefix tests/e2e run test:mocked
+          npm --prefix tests/e2e run test:responsive
+          npm --prefix tests/e2e run test:push
+          node --test tests/e2e/board-mocked.cjs
+          node tests/e2e/priority1-studio.cjs
+          node tests/e2e/v7-exams-mocked.cjs
+          node --test tests/e2e/teacher-login-mocked.cjs
+          node --test tests/e2e/master-directory-mocked.cjs
+          node --test tests/e2e/v7-branding-mocked.cjs
+          node --test tests/e2e/v7-easy-publish-mocked.cjs
+          node --test tests/e2e/v6-review-mocked.cjs
+        working-directory: .
+      - name: Verify nested GitHub Pages public routes
+        env:
+          VITE_BASE_PATH: '/ChronoPlan/'
+          VITE_GITHUB_PAGES: '1'
+          VITE_SUPABASE_URL: https://chronoplan-fixture.invalid
+          VITE_SUPABASE_ANON_KEY: fictional-public-test-key
+        run: |
+          npm --prefix apps/web run build
+          npm --prefix tests/e2e run test:pages
+        working-directory: .

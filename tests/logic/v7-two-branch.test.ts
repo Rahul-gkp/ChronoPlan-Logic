@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {preview} from '../../supabase/functions/scheduler-proxy/logic-engine.ts';
+import {validate} from '../../supabase/functions/scheduler-proxy/logic-validation.ts';
+const d=JSON.parse(readFileSync(new URL('../fixtures/v7-two-branch.json',import.meta.url),'utf8'));
+test('combined class, locked exam and directional travel: staged fill finds forced placement',()=>{
+ const first=preview({...d,requirements:[d.requirements[0]]});
+ assert.equal(first.status,'feasible');assert.equal(first.unmet.length,0);
+ const second=preview({...d,requirements:[d.requirements[1]],existing:first.entries});
+ assert.equal(second.status,'feasible');assert.equal(second.unmet.length,0);
+ const a=second.entries.find((s:any)=>s.requirementId==='a-combined'),b=second.entries.find((s:any)=>s.requirementId==='b-other');
+ assert.deepEqual(a.batchIds,['B1','B2']);
+ assert.equal(Date.parse(a.start),Date.parse('2027-01-04T09:00:00+05:30'));
+ assert.equal(Date.parse(b.start),Date.parse('2027-01-04T11:30:00+05:30'));
+ assert.deepEqual(second.entries.find((s:any)=>s.id==='locked-exam'),d.existing[0]);
+ assert.deepEqual(validate(d,second.entries),[]);
+ const partial=preview({...d,slots:d.slots.filter((s:any)=>s.startTime!=='11:30'),requirements:[d.requirements[1]],existing:first.entries});
+ assert.equal(partial.status,'feasible');assert.equal(partial.unmet[0].count,1);
+ assert.equal(partial.entries.length,2);assert.deepEqual(partial.entries.find((s:any)=>s.id==='locked-exam'),d.existing[0]);
+ assert.deepEqual(validate(d,partial.entries),[]);
+});
