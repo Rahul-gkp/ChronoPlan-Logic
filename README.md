@@ -1,3 +1,15 @@
+# GitHub V9 release branch
+
+This branch contains the reviewed V9 source, not the bundled portable build. Live V8 remains unchanged. Run `npm --prefix apps/web ci` and `npm --prefix apps/web run build` before launching the standalone test lab from this checkout. V9 test evidence below reflects the local release package; production migration/deployment was not performed.
+
+---
+
+# V9.0 Academic Autopilot
+
+This source checkpoint extends the verified V8 edition. Start with [V9 guide](docs/V9_ACADEMIC_AUTOPILOT.md), the isolated test lab, and [V9 verification](V9-VERIFICATION.md). No V9 production deployment is included.
+
+---
+
 # ChronoPlan V8.0 Ultra — Logic Edition (Supabase-native TypeScript)
 
 **Smart Auto Scheduler V8 is live:** [Open Logic Edition](https://rahul-gkp.github.io/ChronoPlan-Logic/). Verified deployment uses reviewed migrations 036–039 and the existing shared database. [V8 operator guide](docs/V8_SMART_SCHEDULER.md) and [deployment checkpoint](PROJECT_PROGRESS.md) explain the next-week generator, branch/building rooms and optional review-only automation. No live Cron was enabled.
